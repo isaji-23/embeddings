@@ -2,28 +2,36 @@
 # Preview rápido de UNA escena en WSL. Renderiza + abre player Windows.
 #
 # Uso:
-#   bash preview.sh Hook                # 480p15, abre en Windows
+#   bash preview.sh Intro               # 480p15, abre en Windows
 #   bash preview.sh 1                   # atajo por número
-#   bash preview.sh Hook -qm            # 720p30
-#   bash preview.sh Hook -ql --code     # abre en VS Code en vez de Windows
+#   bash preview.sh Intro -qm           # 720p30
+#   bash preview.sh Intro -ql --code    # abre en VS Code en vez de Windows
 set -e
 
+# Cada escena vive en su propio archivo: "NN_archivo.py:ClasePython"
+# El orden de este array define la numeración. Mantener en sync con render_all.sh
+# y con los archivos de escenas/.
 SCENES=(
-  "Hook"                  # 1
-  "ProblemaLiteral"       # 2
-  "TextoAVector"          # 3
-  "EspacioSemantico3D"    # 4
-  "BusquedaSemantica3D"   # 5
-  "PipelineRAG"           # 6
-  "Outro"                 # 7
+  "01_intro.py:Intro"                              # 1
+  "02_problema_busqueda.py:ProblemaBusqueda"       # 2
+  "03_que_es_embedding.py:QueEsEmbedding"          # 3
+  "04_palabras_a_numeros.py:PalabrasANumeros"      # 4
+  "05_espacio_vectorial_3d.py:EspacioVectorial3D"  # 5
+  "06_dimensiones_reales.py:DimensionesReales"     # 6
+  "07_aritmetica_analogias.py:AritmeticaAnalogias" # 7
+  "08_sesgos_embeddings.py:SesgosEmbeddings"       # 8
+  "09_pipeline_buscador.py:PipelineBuscador"       # 9
+  "10_cierre.py:Cierre"                            # 10
 )
 
+DIR_ESCENAS="escenas"
+
 usage() {
-  echo "Uso: bash preview.sh <escena|num> [-ql|-qm|-qh|-qk] [--code|--explorer]"
+  echo "Uso: bash preview.sh <escena|num> [-ql|-qm|-qh|-qk] [--code|--explorer|--no-open]"
   echo ""
   echo "Escenas:"
   for i in "${!SCENES[@]}"; do
-    echo "  $((i+1))  ${SCENES[$i]}"
+    echo "  $((i+1))  ${SCENES[$i]##*:}"
   done
   echo ""
   echo "Opciones:"
@@ -51,17 +59,28 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-# Resolver número → nombre
+# Resolver número o nombre de clase → entrada "archivo:clase"
+ENTRY=""
 if [[ "$ARG" =~ ^[0-9]+$ ]]; then
   idx=$((ARG-1))
   if [ "$idx" -lt 0 ] || [ "$idx" -ge "${#SCENES[@]}" ]; then
     echo "Número fuera de rango (1-${#SCENES[@]})"
     exit 1
   fi
-  SCENE="${SCENES[$idx]}"
+  ENTRY="${SCENES[$idx]}"
 else
-  SCENE="$ARG"
+  for e in "${SCENES[@]}"; do
+    if [ "${e##*:}" = "$ARG" ]; then ENTRY="$e"; break; fi
+  done
+  if [ -z "$ENTRY" ]; then
+    echo "Escena desconocida: $ARG"
+    usage
+  fi
 fi
+
+FILE="${ENTRY%%:*}"       # 01_intro.py
+SCENE="${ENTRY##*:}"      # Intro
+STEM="${FILE%.py}"        # 01_intro
 
 # Mapeo calidad → carpeta resolución
 case "$QUALITY" in
@@ -73,10 +92,10 @@ esac
 
 cd "$(dirname "$0")"
 
-echo "==> Render: $SCENE  ($QUALITY)"
-manim $QUALITY --disable_caching escenas.py "$SCENE"
+echo "==> Render: $SCENE  ($QUALITY)  [${DIR_ESCENAS}/${FILE}]"
+manim $QUALITY --disable_caching "${DIR_ESCENAS}/${FILE}" "$SCENE"
 
-MP4="media/videos/escenas/${RES_DIR}/${SCENE}.mp4"
+MP4="media/videos/${STEM}/${RES_DIR}/${SCENE}.mp4"
 
 if [ ! -f "$MP4" ]; then
   echo "Error: no encontrado $MP4"
