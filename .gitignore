@@ -1,0 +1,8 @@
+# Manim output
+media/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
