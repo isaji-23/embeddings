@@ -8,7 +8,11 @@ Vídeos animados con **Manim Community** para una charla sobre **embeddings y b�
 
 ## Comandos
 
-Render se hace con la CLI de Manim Community (`manim`). No hay venv ni `requirements.txt` versionado; Manim debe estar disponible en el entorno (`manim --version`).
+Render con la CLI de **Manim Community v0.20.1**. El venv vive en la carpeta **padre** (`../venv`), compartido entre varios proyectos de vídeo. Activar antes de renderizar — los scripts llaman a `manim` sin ruta, así que debe estar en el `PATH`:
+
+```bash
+source ../venv/bin/activate     # desde charla_embeddings/
+```
 
 ```bash
 # Preview rápido de UNA escena (renderiza y abre player en Windows vía WSL)
