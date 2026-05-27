@@ -3,142 +3,101 @@
 from comun import *
 
 
-class AritmeticaAnalogias(Scene):
+class AritmeticaAnalogias(ThreeDScene):
+    # Arranque: ángulo elevado, visto desde la izquierda (vectores apuntan al espectador).
+    PHI0 = 60 * DEGREES
+    THETA0 = -78 * DEGREES
+
     def construct(self):
         self.camera.background_color = FONDO
-        self._bloque_genero()
-        self._bloque_geo()
+        self.set_camera_orientation(phi=self.PHI0, theta=self.THETA0, zoom=0.9)
 
-    def _plot_puntos(self, ax, datos, color=ACENTO_1):
-        grupo = VGroup()
-        for nombre, (x, y) in datos.items():
-            p = ax.c2p(x, y)
-            dot = Dot(p, color=color, radius=0.08)
-            lbl = Text(nombre, font_size=18, color=color).next_to(p, UP, buff=0.12)
-            grupo.add(dot, lbl)
-        return grupo
-
-    def _bloque_genero(self):
-        ax = ejes_2d([-3.5, 1.5, 1], [-2.5, 3.5, 1], 6, 6)
-        ax.move_to(ORIGIN)
+        ax = ejes_3d()
         self.play(Create(ax))
 
-        datos = coords_de(ANALOGIA_GENERO_2D)
-        puntos = self._plot_puntos(ax, ANALOGIA_GENERO_2D)
-        self.play(FadeIn(puntos))
-        self.wait(0.5)
+        datos = coords_de(ANALOGIA_GENERO_3D)
+        origen = ax.c2p(0, 0, 0)
 
-        # Cadena vectorial: madre − mujer + hombre
-        madre_p  = ax.c2p(*ANALOGIA_GENERO_2D["madre"])
-        mujer_p  = ax.c2p(*ANALOGIA_GENERO_2D["mujer"])
-        hombre_p = ax.c2p(*ANALOGIA_GENERO_2D["hombre"])
-        padre_p  = ax.c2p(*ANALOGIA_GENERO_2D["padre"])
-
-        # −mujer: desde madre en dirección opuesta a mujer (es decir, +masculino)
-        delta_mujer  = madre_p - mujer_p      # esto sería +mujer desde origen; -mujer = negarlo
-        # Queremos mostrar: partimos de madre, le restamos mujer
-        # Vector resta: desde madre en dirección (madre - mujer) = (0, 2.0) en lógica, pero aquí en coords pantalla
-        # mujer - madre = (-2,-1.5) - (-2,0.5) = (0,-2) → resta(-mujer) nos mueve (0,+2)
-        # Verificar: madre + (hombre - mujer) = (-2,0.5) + (2,0) = (0,0.5) = padre ✓
-
-        v_menos_mujer = ax.c2p(0, 2, 0) - ax.c2p(0, 0, 0)   # dirección +y en pantalla (resta −mujer = +2 en y)
-        v_mas_hombre  = ax.c2p(2, 0, 0) - ax.c2p(0, 0, 0)    # dirección +x en pantalla
-
-        # Pero en nuestro sistema: madre − mujer + hombre
-        # madre = (-2, 0.5), mujer = (-2,-1.5) → madre - mujer = (0, 2.0)
-        # luego + hombre = (0,-1.5) → total = (0, 0.5) = padre
-        # En coords pantalla: desde madre_p, añadir la diferencia
-        p1 = madre_p
-        p2 = p1 + (ax.c2p(-2+0, 0.5+2, 0) - ax.c2p(-2, 0.5, 0))   # = ax.c2p(-2,2.5) - ax.c2p(-2,0.5) → (0,2) en pantalla
-        p3 = p2 + (ax.c2p(0+2, 0.5, 0) - ax.c2p(0, 0.5, 0))        # = +2 en x pantalla
-
-        # Simplificar: calcular directamente
-        origen_ax = ax.c2p(0, 0, 0)
-        madre_c  = np.array(ANALOGIA_GENERO_2D["madre"])
-        mujer_c  = np.array(ANALOGIA_GENERO_2D["mujer"])
-        hombre_c = np.array(ANALOGIA_GENERO_2D["hombre"])
-
-        p_start = ax.c2p(*madre_c)
-        delta_resta = ax.c2p(*(madre_c - mujer_c)) - origen_ax   # vector -mujer en pantalla
-        delta_suma  = ax.c2p(*hombre_c) - origen_ax               # vector hombre en pantalla
-        p_mid = p_start + delta_resta
-        p_end = p_mid + delta_suma
-
-        arr_resta = flecha_2d(p_start, p_mid, RESTA)
-        arr_suma  = flecha_2d(p_mid,   p_end, ACENTO_2)
-
-        lbl_resta = Text("−mujer", font_size=18, color=RESTA).next_to(arr_resta, LEFT, buff=0.1)
-        lbl_suma  = Text("+hombre", font_size=18, color=ACENTO_2).next_to(arr_suma, DOWN, buff=0.1)
-
-        self.play(GrowArrow(arr_resta), Write(lbl_resta))
-        self.play(GrowArrow(arr_suma),  Write(lbl_suma))
-
-        circ_res = DashedVMobject(
-            Circle(radius=0.2, color=ACENTO_1, stroke_width=2).move_to(p_end),
-            num_dashes=12,
+        # --- 1. Embeddings mujer y hombre + vector relación E(hombre)-E(mujer) ---
+        vec_mujer = vector_emb(ax, datos["mujer"], ACENTO_1)
+        vec_hombre = vector_emb(ax, datos["hombre"], ACENTO_2)
+        lbl_mujer = self._label3d("mujer", ax, datos["mujer"], ACENTO_1)
+        lbl_hombre = self._label3d("hombre", ax, datos["hombre"], ACENTO_2)
+        self.play(
+            GrowFromPoint(vec_mujer, origen), GrowFromPoint(vec_hombre, origen),
+            FadeIn(lbl_mujer), FadeIn(lbl_hombre),
         )
-        self.play(Create(circ_res))
-        lbl_res = Text("≈ padre", font_size=20, color=ACENTO_2).next_to(p_end, RIGHT, buff=0.15)
-        self.play(Indicate(puntos[6]), Write(lbl_res))   # padre es el 4to punto (índice 6 = dot)
-        self.wait(1.5)
+        self.wait(0.4)
 
-        # Flechas paralelas de género
-        flechas_par = VGroup()
-        for fem, masc in [("mujer","hombre"), ("madre","padre"), ("reina","rey")]:
-            pf = ax.c2p(*ANALOGIA_GENERO_2D[fem])
-            pm = ax.c2p(*ANALOGIA_GENERO_2D[masc])
-            flechas_par.add(flecha_2d(pf, pm, ACENTO_1, stroke_width=2))
-        self.play(*[GrowArrow(f) for f in flechas_par], run_time=0.8)
+        p_mujer = ax.c2p(*datos["mujer"])
+        p_hombre = ax.c2p(*datos["hombre"])
+        arr_rel = flecha_3d(p_mujer, p_hombre, RESTA)
+        lbl_rel = self._label3d_punto(
+            "E(hombre) − E(mujer)", (p_mujer + p_hombre) / 2, RESTA,
+            font_size=18, offset=np.array([0.0, 0.0, 0.45]),
+        )
+        self.play(GrowFromPoint(arr_rel, p_mujer), FadeIn(lbl_rel))
+        self.wait(0.6)
 
+        # --- 2. Ligera rotación alrededor hacia la derecha; aparece madre y se copia el vector ---
+        self.move_camera(phi=64 * DEGREES, theta=-55 * DEGREES, run_time=2.0)
+
+        vec_madre = vector_emb(ax, datos["madre"], SESGO)
+        lbl_madre = self._label3d("madre", ax, datos["madre"], SESGO)
+        self.play(GrowFromPoint(vec_madre, origen), FadeIn(lbl_madre))
+        self.wait(0.3)
+
+        # Copia de la flecha relación: viaja desde la punta de mujer a la de madre.
+        p_madre = ax.c2p(*datos["madre"])
+        shift_vec = p_madre - p_mujer
+        copia = VGroup(arr_rel, lbl_rel).copy()
+        self.add(copia)
+        self.play(copia.animate.shift(shift_vec), run_time=1.4)
+        self.wait(0.3)
+
+        # --- 3. padre aparece justo al final de la flecha copiada ---
+        # padre = madre + (hombre - mujer)  → cae exacto en la punta de la copia.
+        vec_padre = vector_emb(ax, datos["padre"], ACENTO_3, thickness=0.04)
+        lbl_padre = self._label3d("padre", ax, datos["padre"], ACENTO_3)
+        self.play(GrowFromPoint(vec_padre, origen), FadeIn(lbl_padre))
+        self.wait(0.4)
+
+        eq = Text(
+            "E(madre) + E(hombre) − E(mujer) ≈ E(padre)",
+            font_size=30, color=TEXTO,
+            t2c={"madre": SESGO, "hombre": ACENTO_2, "mujer": ACENTO_1, "padre": ACENTO_3},
+        ).to_edge(UP, buff=0.4)
+        self.add_fixed_in_frame_mobjects(eq)
+        self.play(FadeIn(eq))
+        self.wait(1.0)
+
+        # --- 4. Subtítulo ---
         sub = subtitulo("una relación = una dirección")
+        self.add_fixed_in_frame_mobjects(sub)
         self.play(FadeIn(sub))
-        self.wait(1.5)
+        self.wait(1.8)
+
+        # --- 5. Desvanece ---
         self.play(*[FadeOut(m) for m in self.mobjects])
 
-    def _bloque_geo(self):
-        ax = ejes_2d([-3, 4.5, 1], [-0.5, 4.5, 1], 7, 5)
-        ax.move_to(ORIGIN)
-        self.play(Create(ax))
+    # ------------------------------------------------------------------
+    # Etiquetas que VIVEN en el espacio 3D (no billboard hacia el usuario).
+    # Se orientan al plano vertical que mira al azimut inicial de la cámara.
+    # ------------------------------------------------------------------
+    def _orientar(self, m):
+        m.rotate(90 * DEGREES, axis=RIGHT)               # tumba el texto en vertical
+        m.rotate(self.THETA0 + 90 * DEGREES, axis=OUT)   # lo gira a mirar a la cámara
+        return m
 
-        puntos = self._plot_puntos(ax, ANALOGIA_GEO_2D)
-        self.play(FadeIn(puntos))
-        self.wait(0.5)
+    def _label3d(self, texto, ax, coords, color, font_size=22):
+        punto = ax.c2p(*coords)
+        lbl = Text(texto, font_size=font_size, color=color)
+        self._orientar(lbl)
+        lbl.move_to(punto + offset_radial(ax, coords))
+        return lbl
 
-        # París − Francia + Italia ≈ Roma
-        origen_ax = ax.c2p(0, 0, 0)
-        paris_c   = np.array(ANALOGIA_GEO_2D["París"])
-        francia_c = np.array(ANALOGIA_GEO_2D["Francia"])
-        italia_c  = np.array(ANALOGIA_GEO_2D["Italia"])
-
-        p_start     = ax.c2p(*paris_c)
-        delta_resta = ax.c2p(*(paris_c - francia_c)) - origen_ax
-        delta_suma  = ax.c2p(*italia_c) - origen_ax
-        p_mid = p_start + delta_resta
-        p_end = p_mid + delta_suma
-
-        arr_resta = flecha_2d(p_start, p_mid, RESTA)
-        arr_suma  = flecha_2d(p_mid,   p_end, ACENTO_2)
-        lbl_resta = Text("−Francia", font_size=18, color=RESTA).next_to(arr_resta, LEFT, buff=0.1)
-        lbl_suma  = Text("+Italia",  font_size=18, color=ACENTO_2).next_to(arr_suma, DOWN, buff=0.1)
-
-        self.play(GrowArrow(arr_resta), Write(lbl_resta))
-        self.play(GrowArrow(arr_suma),  Write(lbl_suma))
-
-        circ_res = Circle(radius=0.2, color=ACENTO_1, stroke_width=2).move_to(p_end)
-        self.play(Create(circ_res))
-        lbl_res = Text("≈ Roma", font_size=20, color=ACENTO_2).next_to(p_end, RIGHT, buff=0.15)
-        self.play(Write(lbl_res))
-        self.wait(1.5)
-
-        # Flechas país→capital
-        flechas_cap = VGroup()
-        for pais, cap in [("Francia","París"), ("Italia","Roma"), ("España","Madrid")]:
-            pp = ax.c2p(*ANALOGIA_GEO_2D[pais])
-            pc = ax.c2p(*ANALOGIA_GEO_2D[cap])
-            flechas_cap.add(flecha_2d(pp, pc, ACENTO_1, stroke_width=2))
-        self.play(*[GrowArrow(f) for f in flechas_cap], run_time=0.8)
-
-        sub = subtitulo("la dirección \"capital de\" es constante")
-        self.play(FadeIn(sub))
-        self.wait(1.5)
-        self.play(*[FadeOut(m) for m in self.mobjects])
+    def _label3d_punto(self, texto, punto, color, font_size=20, offset=np.zeros(3)):
+        lbl = Text(texto, font_size=font_size, color=color)
+        self._orientar(lbl)
+        lbl.move_to(punto + offset)
+        return lbl

@@ -10,15 +10,15 @@ import numpy as np
 # ---------------------------------------------------------------------------
 # Paleta
 # ---------------------------------------------------------------------------
-FONDO     = "#0D1117"
-TEXTO     = "#E6EDF3"
-TEXTO_SEC = "#8B949E"
-ACENTO_1  = "#58D6FF"
-ACENTO_2  = "#3FB950"
-ACENTO_3  = "#E3B341"
-RESTA     = "#FF7B72"
-SESGO     = "#DB61A2"
-EJES      = "#30363D"
+FONDO     = "#000000"
+TEXTO     = "#F5F5F5"
+TEXTO_SEC = "#777777"
+ACENTO_1  = "#00D4FF"
+ACENTO_2  = "#00E676"
+ACENTO_3  = "#FFD740"
+RESTA     = "#FF5252"
+SESGO     = "#FF4081"
+EJES      = "#1E1E1E"
 
 # ---------------------------------------------------------------------------
 # Modo
@@ -29,7 +29,7 @@ MODO = "APPROX"  # "REAL" activa embeddings reales (requiere gensim + cc.es.300.
 # Datos APPROX
 # ---------------------------------------------------------------------------
 ANIMALES_2D = {
-    "ratón":    (0.5, 0.5),
+    "tortuga":  (0.5, 0.5),
     "conejo":   (1.0, 0.6),
     "gato":     (2.0, 1.4),
     "perro":    (2.6, 1.1),
@@ -48,30 +48,35 @@ ESPACIO_3D = {
     "uva":     (-1.2, 1.2, 2.4),
 }
 
-ANALOGIA_GENERO_2D = {
-    "mujer":  (-2.0, -1.5),
-    "hombre": ( 0.0, -1.5),
-    "madre":  (-2.0,  0.5),
-    "padre":  ( 0.0,  0.5),
-    "reina":  (-2.0,  2.5),
-    "rey":    ( 0.0,  2.5),
+# Analogías y sesgo en 3D. Coords elegidas para que el paralelogramo de la
+# analogía se cumpla en las 3 componentes (la dirección semántica es constante).
+ANALOGIA_GENERO_3D = {
+    # dir género G=(2.5,0,1) constante; generación H=(0,2,1)
+    "mujer":  (-2.0, -1.5, -1.0),
+    "hombre": ( 0.5, -1.5,  0.0),   # mujer + G
+    "madre":  (-2.0,  0.5,  0.0),   # mujer + H
+    "padre":  ( 0.5,  0.5,  1.0),   # mujer + G + H  (= madre − mujer + hombre)
+    "reina":  (-2.0,  2.5,  1.0),   # mujer + 2H
+    "rey":    ( 0.5,  2.5,  2.0),   # mujer + G + 2H
 }
 
-ANALOGIA_GEO_2D = {
-    "Francia": (-2.0, 1.0),
-    "París":   (-2.0, 3.0),
-    "Italia":  ( 0.5, 1.0),
-    "Roma":    ( 0.5, 3.0),
-    "España":  ( 3.0, 1.0),
-    "Madrid":  ( 3.0, 3.0),
+ANALOGIA_GEO_3D = {
+    # dir "capital de" K=(0,2,1) constante; entre países C=(2.5,0,1)
+    "Francia": (-2.0, 0.5, -1.0),
+    "Italia":  ( 0.5, 0.5,  0.0),   # Francia + C
+    "España":  ( 3.0, 0.5,  1.0),   # Francia + 2C
+    "París":   (-2.0, 2.5,  0.0),   # Francia + K
+    "Roma":    ( 0.5, 2.5,  1.0),   # Italia + K  (= París − Francia + Italia)
+    "Madrid":  ( 3.0, 2.5,  2.0),   # España + K
 }
 
-SESGO_2D = {
-    "mujer":     (-2.0, -2.0),
-    "hombre":    ( 0.0, -2.0),
-    "enfermera": (-1.5,  1.0),
-    "médico":    ( 0.5,  1.0),
-    "enfermero": (-1.5,  2.8),
+SESGO_3D = {
+    # dir género G=(2.5,0,1); médico = enfermera + G (sesgo); enfermero fuera de esa línea
+    "mujer":     (-2.0, -2.0, -1.0),
+    "hombre":    ( 0.5, -2.0,  0.0),   # mujer + G
+    "enfermera": (-1.5,  1.0,  0.5),
+    "médico":    ( 1.0,  1.0,  1.5),   # enfermera + G  ← aterriza el sesgo
+    "enfermero": (-1.5,  2.8, -0.5),   # esperado, fuera de la línea de sesgo
 }
 
 VEC_DEMO   = [0.62, -0.14, 0.88]
@@ -154,6 +159,24 @@ def flecha_2d(origen, punta, color, stroke_width=4):
 
 def flecha_3d(origen, punta, color, thickness=0.02):
     return Arrow3D(start=origen, end=punta, color=color, thickness=thickness)
+
+def vector_emb(ax, coords, color, thickness=0.03):
+    # Embedding como vector desde el origen (en vez de un punto suelto).
+    return flecha_3d(ax.c2p(0, 0, 0), ax.c2p(*coords), color, thickness=thickness)
+
+def offset_radial(ax, coords, dist=0.5):
+    # Desplaza la etiqueta más allá de la punta, en la dirección del vector,
+    # para que no se solape con la flecha.
+    o = ax.c2p(0, 0, 0)
+    d = ax.c2p(*coords) - o
+    n = np.linalg.norm(d)
+    return d / n * dist if n > 1e-6 else np.array([0.2, 0.2, 0.2])
+
+def etiqueta_3d(escena, texto, punto, color, font_size=20, offset=np.array([0.18, 0.18, 0.18])):
+    # Etiqueta que mira siempre a cámara (billboard) en una escena 3D.
+    lbl = Text(texto, font_size=font_size, color=color).move_to(punto + offset)
+    escena.add_fixed_orientation_mobjects(lbl)
+    return lbl
 
 def punto_etiquetado(texto, punto, color, font_size=24, desplazamiento=UP*0.3):
     d = Dot(punto, color=color)

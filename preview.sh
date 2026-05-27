@@ -6,6 +6,7 @@
 #   bash preview.sh 1                   # atajo por número
 #   bash preview.sh Intro -qm           # 720p30
 #   bash preview.sh Intro -ql --code    # abre en VS Code en vez de Windows
+#   bash preview.sh Intro --gpu         # OpenGL renderer (más rápido con RTX)
 set -e
 
 # Cada escena vive en su propio archivo: "NN_archivo.py:ClasePython"
@@ -36,6 +37,7 @@ usage() {
   echo ""
   echo "Opciones:"
   echo "  -ql/-qm/-qh/-qk   calidad (def: -ql)"
+  echo "  --gpu             OpenGL renderer (más rápido con GPU Nvidia)"
   echo "  --code            abrir mp4 en VS Code"
   echo "  --explorer        abrir mp4 con player Windows (def)"
   echo "  --no-open         no abrir, solo renderizar"
@@ -47,10 +49,12 @@ usage() {
 ARG="$1"; shift || true
 QUALITY="-ql"
 OPENER="explorer"
+RENDERER=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
     -ql|-qm|-qh|-qk) QUALITY="$1" ;;
+    --gpu)           RENDERER="--renderer=opengl" ;;
     --code)          OPENER="code" ;;
     --explorer)      OPENER="explorer" ;;
     --no-open)       OPENER="none" ;;
@@ -92,8 +96,8 @@ esac
 
 cd "$(dirname "$0")"
 
-echo "==> Render: $SCENE  ($QUALITY)  [${DIR_ESCENAS}/${FILE}]"
-manim $QUALITY --disable_caching "${DIR_ESCENAS}/${FILE}" "$SCENE"
+echo "==> Render: $SCENE  ($QUALITY${RENDERER:+ opengl})  [${DIR_ESCENAS}/${FILE}]"
+manim $QUALITY $RENDERER "${DIR_ESCENAS}/${FILE}" "$SCENE"
 
 MP4="media/videos/${STEM}/${RES_DIR}/${SCENE}.mp4"
 
