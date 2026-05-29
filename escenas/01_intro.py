@@ -20,7 +20,7 @@ class Intro(Scene):
             lag_ratio=0.6,
             run_time=2.2,
         ))
-        self.wait(2.0)
+        self.wait(1.8)
 
         # Suben para dejar espacio a las cajas
         self.play(lineas.animate.move_to(UP * 2.2))
@@ -40,8 +40,10 @@ class Intro(Scene):
             AnimationGroup(Create(rec_a), Write(t_auto)),
             lag_ratio=0.4,
         ))
+        self.wait(9)
         self.play(Create(linea))
         self.play(Indicate(VGroup(t_coche, rec_c, linea, t_auto, rec_a), scale_factor=1.05))
+        self.wait(3)
 
         palabra_clave = Text("Embeddings.", font_size=64, color=ACENTO_2, weight=BOLD)
         palabra_clave.move_to(ORIGIN)
@@ -52,6 +54,6 @@ class Intro(Scene):
         )
         self.wait(0.6)
         self.play(Write(palabra_clave))
-        self.wait(1.2)
+        self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])
         self.wait(1.5)

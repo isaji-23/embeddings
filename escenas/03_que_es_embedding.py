@@ -7,6 +7,7 @@ class QueEsEmbedding(Scene):
     def construct(self):
         self.camera.background_color = FONDO
         np.random.seed(3)
+        self.wait(0.2)  # pantalla vacía al inicio
 
         mascotas = ["tortuga", "conejo", "gato", "perro"]
         depred   = ["lobo", "tigre", "león", "elefante"]
@@ -31,7 +32,7 @@ class QueEsEmbedding(Scene):
             *[FadeIn(c, shift=LEFT * 0.2) for c in col_der],
             lag_ratio=0.15, run_time=1.8,
         ))
-        self.wait(0.5)
+        self.wait(4.7)  # columnas visibles ~6,5 s en total
 
         # ── La caja viaja al centro, se transforma en embedding (color del
         #    grupo) y vuelve a su sitio ya como embedding ──
@@ -46,14 +47,12 @@ class QueEsEmbedding(Scene):
             self.play(nums.animate.move_to(destino).scale(16 / 30), run_time=rt_vuelta)
             cajas[nombre] = nums
 
-        # primera, lenta y explicativa
-        a_embedding("gato", espera=0.7)
-        self.wait(0.3)
+        # primera, lenta y explicativa — ida+trans+espera+vuelta = 8,5 s
+        a_embedding("gato", rt_ida=2.0, rt_trans=1.5, espera=3.0, rt_vuelta=2.0)
 
-        # el resto, a velocidad alta
+        # el resto, rápido — 7·0,62 ≈ 4,3 s en total
         for nombre in [n for n in cajas if n != "gato"]:
             a_embedding(nombre, rt_ida=0.22, rt_trans=0.18, rt_vuelta=0.22)
-        self.wait(0.4)
 
         # ── Parte B ──
         # 1. cada embedding se encoge entero en su sitio y aparece su punto
@@ -69,18 +68,16 @@ class QueEsEmbedding(Scene):
                 emb.animate.scale(0.01).set_opacity(0),
                 FadeIn(dot, scale=0.4),
             ))
+        # bloque (transform a puntos → mueven a su sitio, SIN ejes) = 5 s
         self.play(LaggedStart(*anims, lag_ratio=0.12, run_time=2.0))
         self.remove(*cajas.values())
-        self.wait(0.3)
 
-        # 2. aparecen los ejes al fondo
+        # 2. preparar ejes (todavía no se muestran) y mover cada punto a su sitio
         ax = ejes_2d([0, 6, 1], [0, 5, 1], 7, 5.5)
         ax.move_to(ORIGIN)
         lbl_x = Text("tamaño", font_size=20, color=TEXTO_SEC).next_to(ax.x_axis, DOWN, buff=0.15)
         lbl_y = Text("peligrosidad", font_size=20, color=TEXTO_SEC).next_to(ax.y_axis, LEFT, buff=0.1).rotate(PI / 2)
-        self.play(Create(ax), Write(lbl_x), Write(lbl_y))
 
-        # 3. cada punto se mueve a su posición en los ejes y aparece su etiqueta
         moves = []
         for nombre, (x, y) in ANIMALES_2D.items():
             color = colores[nombre]
@@ -92,6 +89,12 @@ class QueEsEmbedding(Scene):
             ))
         self.play(LaggedStart(*moves, lag_ratio=0.12, run_time=3.0))
 
+        # 3. en su sitio → se pintan los ejes, y tras 1 s las elipses
+        #    (anima cada eje por separado: Create(ax) hacía aparecer el eje X de golpe)
+        self.play(Create(ax.x_axis), Create(ax.y_axis), Write(lbl_x), Write(lbl_y), run_time=2.0)
+        self.add(ax)
+        self.wait(1.0)
+
         # ── Dos elipses tenues envolviendo cada cluster ──
         def elipse(nombres, color):
             pts = np.array([ax.c2p(*ANIMALES_2D[n]) for n in nombres])
@@ -102,22 +105,22 @@ class QueEsEmbedding(Scene):
 
         elip_m = elipse(mascotas, ACENTO_2)
         elip_d = elipse(depred, ACENTO_3)
-        self.play(FadeIn(elip_m), FadeIn(elip_d))
+        self.play(FadeIn(elip_m), FadeIn(elip_d), run_time=1.0)
+        self.wait(11.0)  # 12 s desde que aparecen las elipses hasta el Indicate
 
-        # ── gato y perro muy juntos = muy similares ──
+        # ── gato y perro muy juntos = muy similares (Indicate 3 s) ──
         gato_p  = ax.c2p(*ANIMALES_2D["gato"])
         perro_p = ax.c2p(*ANIMALES_2D["perro"])
-        self.wait(0.6)
         self.play(
             Indicate(Dot(gato_p), scale_factor=2.5),
             Indicate(Dot(perro_p), scale_factor=2.5),
-            run_time=1.5,
+            run_time=3.0,
         )
-        self.wait(2.0)
 
         # ── uncreate de todo y moraleja en el centro ──
         self.play(*[FadeOut(m) for m in self.mobjects])
         moraleja = Text("posición = significado", font_size=40, color=TEXTO).move_to(ORIGIN)
-        self.play(Write(moraleja))
-        self.wait(1.5)
-        self.play(FadeOut(moraleja))
+        self.play(Write(moraleja), run_time=2.0)
+        self.wait(3.0)
+        self.play(FadeOut(moraleja), run_time=2.0)  # aparecer+desaparecer = 7 s
+        self.wait(0.2)  # pantalla vacía al final

@@ -1,18 +1,28 @@
-Escena en 3D (ThreeDScene). Cámara en perspectiva fija.
+Escena en 3D (ThreeDScene). Cámara DINÁMICA: reencuadra con move_camera en cada
+beat (como escena 07). Etiquetas en-espacio (orientadas al azimut inicial), no
+billboard. Vectores crecen desde el origen (GrowFromPoint).
 
-1 - Aparecen ejes 3D y los puntos uno a uno (Dot3D + etiqueta billboard):
-mujer, hombre, enfermera, médico, enfermero
+Arranque: PHI0≈62°, THETA0≈-70° (vectores apuntan al espectador), zoom 0.9. Ejes 3D.
 
-2 - Flecha magenta (SESGO) que marca la dirección de género: mujer → hombre
-Etiqueta "dirección género"
+1 - Dirección de género (recordatorio del bloque anterior):
+mujer y hombre como vectores TENUES (TEXTO_SEC) que crecen desde el origen +
+etiquetas en-espacio. Flecha magenta (SESGO) mujer → hombre = "dirección género".
+[voz: "heredó nuestros sesgos"]
 
-3 - Se aplica esa misma dirección desde «enfermera» (flecha magenta)
-La flecha aterriza sobre «médico» (no sobre «enfermero»)
-Indicate sobre médico + etiqueta "médico ← aterriza aquí"
+2 - move_camera (≈phi 64°, theta -50°) para reencuadrar sobre «enfermera».
+Aparece el vector enfermera (ACENTO_1) creciendo desde el origen + etiqueta.
+[voz: "apliquémosla a enfermera; lo justo sería enfermero"]
 
-4 - Indicate sobre «enfermero», apartado de la línea de sesgo
-Etiqueta "enfermero (esperado)" — era lo esperado, pero el espacio empuja a «médico»
+3 - Flecha de sesgo (magenta, SESGO) que crece desde la punta de «enfermera» con
+la MISMA dirección de género (delta = hombre − mujer). Como enfermera + G = médico,
+ATERRIZA sobre «médico»: Indicate(Dot3D médico) + etiqueta "médico ← aterriza aquí".
+[voz: "el espacio te empuja a médico"]
 
-5 - Subtítulo: "el modelo hereda los sesgos del texto con que aprendió"
+4 - move_camera ligero para encuadrar «enfermero», apartado de la línea de sesgo:
+Indicate(Dot3D enfermero, ACENTO_3) + etiqueta "enfermero (esperado)".
 
-6 - Se desvanece todo
+5 - Ecuación fija arriba (add_fixed_in_frame_mobjects):
+"E(enfermera) + dirección género → E(médico)".
+Subtítulo: "el modelo hereda los sesgos del texto con que aprendió".
+
+6 - Fundido de todo.

@@ -20,7 +20,7 @@ class DimensionesReales(Scene):
         contador_txt = Text("3 dimensiones", font_size=24, color=ACENTO_1)
         contador_txt.next_to(vec_mob, DOWN, buff=0.4)
         self.play(FadeIn(contador_txt))
-        self.wait(0.5)
+        self.wait(5.0)   # 3 dimensiones se mantiene hasta t=7
 
         # Crecer por hitos
         extra_pool = [0.31, -0.77, 0.12, 0.55, -0.09, 0.44, -0.23, 0.67,
@@ -50,15 +50,46 @@ class DimensionesReales(Scene):
             self.play(
                 Transform(vec_mob, nuevo_mob),
                 Transform(contador_txt, nuevo_count),
-                run_time=0.5,
+                run_time=1.0,
             )
-            self.wait(0.2)
+            self.wait(0.6)
 
-        rotulo = Text(
-            "Aquí dibujamos 3D para verlo.\nLos embeddings reales: cientos o miles.",
-            font_size=24, color=TEXTO_SEC, line_spacing=1.4,
+        self.wait(0.8)   # crecimiento de dimensiones termina en t=15.8
+        self.play(*[FadeOut(m) for m in self.mobjects])
+
+        # 4 - Izquierda: dos puntos que se acercan. Derecha: dos vectores
+        #     con un ángulo que se anima. Todo aparece a la vez; primero se
+        #     animan los puntos, luego los vectores y el ángulo.
+        p_a = Dot(LEFT * 5.0 + UP * 1.3, color=ACENTO_1, radius=0.12)
+        p_b = Dot(LEFT * 1.8 + DOWN * 1.3, color=ACENTO_2, radius=0.12)
+
+        orig = RIGHT * 2.4 + DOWN * 0.8
+        base_ang = 15 * DEGREES
+        ang_ini = 70 * DEGREES
+        long = 2.6
+        v1 = flecha_2d(orig, orig + long * np.array([np.cos(base_ang), np.sin(base_ang), 0]), ACENTO_1)
+        v2 = flecha_2d(orig, orig + long * np.array([np.cos(base_ang + ang_ini), np.sin(base_ang + ang_ini), 0]), ACENTO_2)
+
+        # puntos y vectores aparecen a la vez (el arco se dibuja después)
+        self.play(FadeIn(p_a, p_b, v1, v2))
+        self.wait(2.2)   # los puntos se acercan en t=20
+
+        # primero los puntos se acercan
+        centro = (p_a.get_center() + p_b.get_center()) / 2
+        self.play(
+            p_a.animate.move_to(centro + LEFT * 0.35),
+            p_b.animate.move_to(centro + RIGHT * 0.35),
+            run_time=1.2,
         )
-        rotulo.next_to(contador_txt, DOWN, buff=0.7)
-        self.play(Write(rotulo))
-        self.wait(1.5)
+        self.wait(0.3)   # el ángulo aparece en t=21.5
+
+        # luego se dibuja el ángulo y los vectores se animan
+        arco = Angle(v1, v2, radius=0.9, color=ACENTO_3)
+        self.play(Create(arco), run_time=0.9)
+        arco.add_updater(lambda m: m.become(Angle(v1, v2, radius=0.9, color=ACENTO_3)))
+        self.play(Rotate(v2, angle=-50 * DEGREES, about_point=orig), run_time=1.2)
+        self.wait(0.6)
+
+        arco.clear_updaters()
+        # 5 - desaparece todo
         self.play(*[FadeOut(m) for m in self.mobjects])

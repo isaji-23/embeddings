@@ -164,6 +164,32 @@ def vector_emb(ax, coords, color, thickness=0.03):
     # Embedding como vector desde el origen (en vez de un punto suelto).
     return flecha_3d(ax.c2p(0, 0, 0), ax.c2p(*coords), color, thickness=thickness)
 
+def arco_angulo_3d(ax, coords_a, coords_b, color, radio=0.9, stroke_width=4):
+    # Arco del ángulo entre dos vectores desde el origen, en el plano que
+    # ambos generan. Se calcula en COORDENADAS DE ESCENA (vía c2p) por slerp
+    # entre los vectores unitarios, así el ángulo se ve correcto tal como se
+    # renderiza. Retorna (arco, grados).
+    o = np.array(ax.c2p(0, 0, 0))
+    a = np.array(ax.c2p(*coords_a)) - o
+    b = np.array(ax.c2p(*coords_b)) - o
+    na, nb = np.linalg.norm(a), np.linalg.norm(b)
+    ua = a / na if na > 1e-8 else a
+    ub = b / nb if nb > 1e-8 else b
+    theta = np.arccos(np.clip(np.dot(ua, ub), -1.0, 1.0))
+
+    def slerp(t):
+        if theta < 1e-6:
+            return o + radio * ua
+        s = np.sin(theta)
+        return o + radio * (np.sin((1 - t) * theta) / s * ua
+                            + np.sin(t * theta) / s * ub)
+
+    arco = ParametricFunction(slerp, t_range=[0, 1], color=color,
+                              stroke_width=stroke_width)
+    arco.set_shade_in_3d(True)
+    return arco, np.degrees(theta)
+
+
 def offset_radial(ax, coords, dist=0.5):
     # Desplaza la etiqueta más allá de la punta, en la dirección del vector,
     # para que no se solape con la flecha.

@@ -7,18 +7,26 @@
 
 [BEAT: aparecen las tres frases en el centro]
 
-Piensa un momento en estas dos palabras: «coche» y «automóvil».
+**1.** ¿Cómo sabe una máquina que «coche» y «automóvil» significan lo mismo?
 
-Para ti significan lo mismo. Pero… ¿cómo lo sabe una máquina?
+[BEAT: las frases suben; aparecen las cajas «coche» y «automóvil» unidas por una línea]
 
-[BEAT: las frases suben, aparecen las cajas «coche» y «automóvil» con la línea entre ellas]
+**2.** Para ti son sinónimos, evidente. Pero para un ordenador, de entrada, son solo dos cadenas de letras distintas… nada las conecta.
 
-Para un ordenador, al principio, no son más que dos cadenas de letras distintas. Nada las conecta.
+[BEAT: parpadean las dos cajas y la línea que las une]
+
+**3.** Necesitamos que la máquina capte que, por debajo, hablan de lo mismo.
 
 [BEAT: aparece «Embeddings.» en el centro]
 
-La respuesta a ese problema tiene nombre: embeddings.
+**4.** Y la herramienta que lo consigue tiene nombre: embeddings.
 
 ---
 
-**Duración estimada:** ~18-20 s
+**Duración estimada:** ~18-22 s
+
+
+**1.** ¿Cómo sabe una máquina que «coche» y «automóvil» significan lo mismo? - 4s
+**2.** Para ti son sinónimos, evidente. Pero para un ordenador, de entrada, son solo dos cadenas de letras distintas… nada las conecta. - 9s
+**3.** Necesitamos que la máquina capte que, por debajo, hablan de lo mismo.
+**4.** Y la herramienta que lo consigue son los embeddings.

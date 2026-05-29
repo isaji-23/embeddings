@@ -11,7 +11,7 @@ Esta elegancia tiene una cara incómoda. El modelo aprendió del texto que escri
 
 [BEAT: GrowArrow magenta desde «enfermera»]
 
-Tomemos la misma dirección de género, ahora en magenta, y apliquémosla a «enfermera». Lo justo sería caer en «enfermero».
+Tomemos la misma dirección de género, y apliquémosla a «enfermera». Lo justo sería caer en «enfermero».
 
 [BEAT: el círculo punteado aterriza sobre «médico»; parpadea «enfermero» lejos]
 
@@ -24,3 +24,7 @@ Lo mismo pasa con «hombre es a programador como mujer es a…», donde aparecen
 ---
 
 **Duración estimada:** ~60-65 s
+
+Esta elegancia tiene una cara incómoda. El modelo aprendió del texto que escribimos los humanos… y heredó nuestros sesgos.
+Tomemos la misma dirección de género, y apliquémosla a «enfermera». Lo justo sería caer en «enfermero».
+Pero el espacio, entrenado con millones de textos reales, te empuja a «médico». La versión masculina de una enfermera resulta ser un médico.

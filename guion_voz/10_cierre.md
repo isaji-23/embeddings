@@ -27,7 +27,18 @@ Y cuatro, no lo olvides: los embeddings no son neutrales, heredan los sesgos del
 
 [BEAT: frase de cierre]
 
-La próxima vez que un buscador te entienda aunque uses otras palabras, ya sabes lo que pasa por dentro: pura geometría del significado.
+Y ahora ya sabes que cada embedding convierte el significado en geometría.
+
+---
+
+## Texto corrido (sin beats)
+
+1. Recapitulemos.
+2. Uno: el significado es posición en un espacio.
+3. Dos: el parecido se mide por cercanía y por ángulo.
+4. Tres: las relaciones entre conceptos son direcciones constantes, y por eso podemos hacer aritmética con ellas.
+5. Y cuatro, no lo olvides: los embeddings no son neutrales, heredan los sesgos del texto con que aprendieron.
+6. Y ahora ya sabes que cada embedding convierte el significado en geometría.
 
 ---
 

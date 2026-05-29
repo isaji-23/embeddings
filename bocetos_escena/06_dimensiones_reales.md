@@ -6,6 +6,7 @@
 3 → 8 → 16 → 64 → 384 → 768 dimensiones
 (se muestran solo las 4 primeras componentes y "...")
 
-4 - Rótulo final: "Aquí dibujamos 3D para verlo. Los embeddings reales: cientos o miles."
 
-5 - Se desvanece todo
+4 - Se desvanece todo y aparecen 2 puntos a la izquierda, separados que se acercan el uno al otro y a la derecha dos vectores con un ángulo que se anima. Primero se animan los puntos y luego los vectores y el ángulo pero todo aparece a la vez
+
+5 - Después desaparece todo

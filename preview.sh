@@ -13,16 +13,17 @@ set -e
 # El orden de este array define la numeración. Mantener en sync con render_all.sh
 # y con los archivos de escenas/.
 SCENES=(
-  "01_intro.py:Intro"                              # 1
-  "02_problema_busqueda.py:ProblemaBusqueda"       # 2
-  "03_que_es_embedding.py:QueEsEmbedding"          # 3
-  "04_palabras_a_numeros.py:PalabrasANumeros"      # 4
-  "05_espacio_vectorial_3d.py:EspacioVectorial3D"  # 5
-  "06_dimensiones_reales.py:DimensionesReales"     # 6
-  "07_aritmetica_analogias.py:AritmeticaAnalogias" # 7
-  "08_sesgos_embeddings.py:SesgosEmbeddings"       # 8
-  "09_pipeline_buscador.py:PipelineBuscador"       # 9
+  "00_portada.py:Portada"                          # 1
+  "01_intro.py:Intro"                              # 2
+  "02_problema_busqueda.py:ProblemaBusqueda"       # 3
+  "03_que_es_embedding.py:QueEsEmbedding"          # 4
+  "04_palabras_a_numeros.py:PalabrasANumeros"      # 5
+  "05_espacio_vectorial_3d.py:EspacioVectorial3D"  # 6
+  "06_dimensiones_reales.py:DimensionesReales"     # 7
+  "07_aritmetica_analogias.py:AritmeticaAnalogias" # 8
+  "08_sesgos_embeddings.py:SesgosEmbeddings"       # 9
   "10_cierre.py:Cierre"                            # 10
+  "11_despedida.py:Despedida"                      # 11
 )
 
 DIR_ESCENAS="escenas"

@@ -68,49 +68,69 @@ class ProblemaBusqueda(Scene):
         self.wait(2.5)
 
         # [BEAT] cada doc se centra antes de tacharse; el gato es el relevante
-        # búsqueda carácter a carácter: resaltar cada letra del campo de búsqueda
-        def barrido(lag, run_time=2.0):
-            self.play(LaggedStart(
+        # búsqueda carácter a carácter: resaltar cada letra del campo de búsqueda;
+        # opcionalmente barre EN PARALELO otro texto (p.ej. el doc relevante)
+        def barrido(lag, run_time=2.0, extra=None):
+            campo = LaggedStart(
                 *[Indicate(g, color=ACENTO_3, scale_factor=1.5) for g in full],
                 lag_ratio=lag,
-            ), run_time=run_time)
+            )
+            if extra is not None:
+                doc = LaggedStart(
+                    *[Indicate(g, color=ACENTO_3, scale_factor=1.5) for g in extra],
+                    lag_ratio=lag,
+                )
+                self.play(campo, doc, run_time=run_time)   # a la vez, misma duración
+            else:
+                self.play(campo, run_time=run_time)
 
-        def tachar(caja_doc, relevante=False):
+        # doc relevante (gato): nota 6 s + ventana de 8 s (barrido→tachado→vuelta)
+        def tachar_relevante(caja_doc):
             rect = caja_doc[0]
             orig = caja_doc.get_center()
             self.play(caja_doc.animate.move_to(ORIGIN).scale(1.3))
-            if relevante:
-                nota = Text("← justo lo que buscas", font_size=24, color=ACENTO_2)
-                nota.next_to(caja_doc, RIGHT, buff=0.3)
-                self.play(rect.animate.set_color(ACENTO_2), FadeIn(nota, shift=LEFT * 0.2))
-                barrido(lag=0.4, run_time=2.5)    # lento, más separación entre letras
-                self.wait(0.5)
-            else:
-                barrido(lag=0.08, run_time=0.5)   # mismo barrido, mucho más rápido
+            nota = Text("← justo lo que buscas", font_size=24, color=ACENTO_2)
+            nota.next_to(caja_doc, RIGHT, buff=0.3)
+            self.play(rect.animate.set_color(ACENTO_2), FadeIn(nota, shift=LEFT * 0.2))
+            self.wait(6.0)    # muestra «justo lo que buscas» ~6 s antes del barrido
+            # ── 8 s desde aquí: barrido (campo + gato a la vez) → tachado → vuelta ──
+            barrido(lag=0.4, run_time=5.3, extra=caja_doc[1])
+            self.wait(0.5)
             strike = Line(rect.get_left(), rect.get_right(), color=RESTA, stroke_width=5)
             strike.set_y(caja_doc.get_center()[1])
-            extra = [FadeOut(nota)] if relevante else []
-            self.play(rect.animate.set_color(RESTA), Create(strike), *extra, run_time=0.6)
+            self.play(rect.animate.set_color(RESTA), Create(strike), FadeOut(nota), run_time=0.6)
             self.wait(0.6)
-            self.play(VGroup(caja_doc, strike).animate.scale(1 / 1.3).move_to(orig))
+            self.play(VGroup(caja_doc, strike).animate.scale(1 / 1.3).move_to(orig), run_time=1.0)
 
-        tachar(doc_boxes[0], relevante=True)
+        # docs no relevantes (perro, tigre): ciclo rápido, ~1.75 s cada uno
+        def tachar(caja_doc):
+            rect = caja_doc[0]
+            orig = caja_doc.get_center()
+            self.play(caja_doc.animate.move_to(ORIGIN).scale(1.3), run_time=0.4)
+            barrido(lag=0.08, run_time=0.4)
+            strike = Line(rect.get_left(), rect.get_right(), color=RESTA, stroke_width=5)
+            strike.set_y(caja_doc.get_center()[1])
+            self.play(rect.animate.set_color(RESTA), Create(strike), run_time=0.4)
+            self.wait(0.15)
+            self.play(VGroup(caja_doc, strike).animate.scale(1 / 1.3).move_to(orig), run_time=0.4)
+
+        tachar_relevante(doc_boxes[0])
+        # ── 6 s: perro + tigre + «0 coincidencias» ──
         for caja_doc in doc_boxes[1:]:
             tachar(caja_doc)
-        self.wait(0.8)
 
         # [BEAT] aparece «0 coincidencias»
         cero = Text("0 coincidencias", font_size=32, color=RESTA)
         cero.next_to(doc_boxes, DOWN, buff=0.6)
-        self.play(Write(cero))
-        self.wait(2.0)
+        self.play(Write(cero), run_time=0.6)
+        self.wait(1.9)
 
-        # [BEAT] desaparece todo y aparece la moraleja en el centro
-        self.play(*[FadeOut(m) for m in self.mobjects])
+        # [BEAT] desaparece todo y aparece la moraleja en el centro — ~7 s
+        self.play(*[FadeOut(m) for m in self.mobjects], run_time=1.0)
         moraleja = VGroup(
             Text("Comparamos caracteres", font_size=34, color=RESTA),
             Text("cuando queremos comparar significado.", font_size=34, color=ACENTO_2),
         ).arrange(DOWN, buff=0.3).move_to(ORIGIN)
-        self.play(Write(moraleja))
-        self.wait(2.5)
-        self.play(FadeOut(moraleja))
+        self.play(Write(moraleja), run_time=1.5)
+        self.wait(3.0)
+        self.play(FadeOut(moraleja), run_time=1.5)

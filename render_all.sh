@@ -14,6 +14,7 @@ QUALITY="${1:--qh}"
 # "NN_archivo.py:ClasePython" — el orden define la numeración del vídeo final.
 # Mantener en sync con preview.sh y con los archivos de escenas/.
 SCENES=(
+  "00_portada.py:Portada"
   "01_intro.py:Intro"
   "02_problema_busqueda.py:ProblemaBusqueda"
   "03_que_es_embedding.py:QueEsEmbedding"
@@ -22,8 +23,8 @@ SCENES=(
   "06_dimensiones_reales.py:DimensionesReales"
   "07_aritmetica_analogias.py:AritmeticaAnalogias"
   "08_sesgos_embeddings.py:SesgosEmbeddings"
-  "09_pipeline_buscador.py:PipelineBuscador"
   "10_cierre.py:Cierre"
+  "11_despedida.py:Despedida"
 )
 
 DIR_ESCENAS="escenas"
@@ -42,11 +43,11 @@ OUT_DIR="media/final/${RES_DIR}"
 mkdir -p "$OUT_DIR"
 
 for i in "${!SCENES[@]}"; do
-  num=$(printf "%02d" $((i+1)))
   entry="${SCENES[$i]}"
   file="${entry%%:*}"      # 01_intro.py
   scene="${entry##*:}"     # Intro
   stem="${file%.py}"       # 01_intro
+  num="${stem%%_*}"        # 01  (prefijo del archivo)
   echo "==> [$((i+1))/${#SCENES[@]}] $scene  [${DIR_ESCENAS}/${file}]"
   manim $QUALITY --disable_caching "${DIR_ESCENAS}/${file}" "$scene"
 

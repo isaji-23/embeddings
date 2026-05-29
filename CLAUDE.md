@@ -46,6 +46,10 @@ Al **añadir, renombrar o reordenar** una escena: crear/renombrar el archivo en 
 
 `preview.sh` abre el resultado en Windows: usa `wslview` si existe, si no `explorer.exe` con `wslpath -w`. El render corre en WSL, la reproducción en el host Windows.
 
+## Renders
+
+**El usuario siempre ejecuta los renders.** No lanzar comandos `manim`, `preview.sh` ni `render_all.sh` salvo que el usuario lo pida explícitamente. Proporcionar el comando exacto para que lo copie y ejecute él.
+
 ## Flujo de trabajo Git
 
 Commits **cortos, al grano y frecuentes** (preferencia del autor). Un commit por cambio lógico cerrado (una escena nueva, un ajuste de timing, un fix de script). Mensajes breves en imperativo.

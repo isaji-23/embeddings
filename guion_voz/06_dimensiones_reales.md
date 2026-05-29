@@ -7,7 +7,7 @@
 
 [BEAT: aparece el vector de 3 componentes]
 
-Una confesión: lo de dos y tres dimensiones es una mentira piadosa. Lo hacemos para que puedas verlo.
+Una confesión: lo de dos y tres dimensiones es una mentira piadosa. Lo hacemos para poder visualizarlo.
 
 [BEAT: el vector se estira y el contador sube por 3 → 8 → 16 → 64 → 384 → 768]
 

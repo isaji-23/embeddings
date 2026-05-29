@@ -105,30 +105,43 @@ class PalabrasANumeros(Scene):
         titulo_tabla = Text("conteo de co-ocurrencias", font_size=18, color=TEXTO_SEC)
         titulo_tabla.next_to(tabla, UP, buff=0.35)
 
+        # ── Arranque + pregunta gancho (10,5 s) ─────────────────────────────
+        self.wait(0.5)
+        pregunta = Text("¿De dónde salen esos números?", font_size=34, color=ACENTO_1)
+        self.play(FadeIn(pregunta), run_time=0.8)
+        self.wait(8.9)
+        self.play(FadeOut(pregunta), run_time=0.8)   # 0.8+8.9+0.8 = 10.5
+
+        # ── Aparecen columna de textos y tabla de cuentas ───────────────────
         self.play(FadeIn(titulo_tabla), FadeIn(tabla))
         self.play(FadeIn(lineas, shift=UP * 0.2), Create(ventana))
 
-        # ── Recorrido: scroll + tick. Lento al inicio, acelera después. ─────
+        # ── Recorrido: 1ª línea = 9 s; el resto, 7 s EN TOTAL (repartidos por
+        #    igual). Cada presupuesto se divide entre scroll y eventos.
+        _resto = len(lineas) - 1
+        DUR_LINEA = [9.0] + [7.0 / _resto] * _resto
         for li, linea in enumerate(lineas):
-            if li < 2:
-                rt_s, rt_e = 0.7, 0.55
-            elif li < 4:
-                rt_s, rt_e = 0.45, 0.4
-            else:
-                rt_s, rt_e = 0.28, 0.3
+            budget = DUR_LINEA[li]
+            n = len(eventos_por_linea[li])
 
             dy = 0 - linea.get_y()
             if abs(dy) > 1e-3:
-                self.play(lineas.animate.shift(UP * dy), run_time=rt_s)
+                scroll_t = min(0.9, budget * 0.12)
+                self.play(lineas.animate.shift(UP * dy), run_time=scroll_t)
+                budget -= scroll_t
 
+            slot = budget / n            # tiempo por evento
+            anim_t = min(slot, 0.7)      # indicar rápido; el resto, lectura
             for mob, tipo, objetivo, vecina in eventos_por_linea[li]:
                 color = ACENTO_1 if tipo == "target" else ACENTO_3
                 anims = [Indicate(mob, color=color, scale_factor=1.4)]
                 if tipo == "count":
                     celda = celdas[objetivo][cols.index(vecina)]
                     anims.append(ChangeDecimalToValue(celda, celda.get_value() + 1))
-                self.play(*anims, run_time=rt_e)
+                self.play(*anims, run_time=anim_t)
                 mob.set_color(color)   # queda acentuada tras el indicate
+                if slot - anim_t > 1e-3:
+                    self.wait(slot - anim_t)
 
         # Verificación: la tabla debe rematar en el boceto.
         esperado = {"perro": [2, 2, 2, 2, 2, 1, 1], "guardián": [2, 2, 2, 2, 1, 1, 1]}
@@ -136,54 +149,71 @@ class PalabrasANumeros(Scene):
             got = [int(c.get_value()) for c in celdas[obj]]
             assert got == esperado[obj], f"{obj}: {got} != {esperado[obj]}"
 
-        self.wait(0.3)
-
-        # ── De cuentas a vector (cada COLUMNA → vector) ─────────────────────
+        # ── Limpieza breve antes de pasar a vectores ────────────────────────
         self.play(FadeOut(lineas), FadeOut(ventana), run_time=0.5)
+        # Quitar andamiaje de la tabla; quedan cabeceras y celdas.
+        self.play(FadeOut(titulo_tabla), FadeOut(etiquetas_fila), run_time=0.4)
 
-        vec_txts = {}
-        rects = {}
+        # Layout horizontal objetivo: cada columna → fila de celdas, apiladas y centradas.
+        filas_obj = {}
+        for obj in ("perro", "guardián"):
+            filas_obj[obj] = VGroup(
+                *[c.copy() for c in celdas[obj]]
+            ).arrange(RIGHT, buff=0.45)
+        filas_obj["perro"].move_to([0, 0.6, 0])
+        filas_obj["guardián"].next_to(filas_obj["perro"], DOWN, buff=0.7)
+        filas_obj["guardián"].match_x(filas_obj["perro"])
+
+        # ── Mover a vectores → frase → desvanecer (7,5 s en total) ──────────
+        # Animar reacomodo: celdas a su sitio + cabecera como etiqueta izquierda.
+        anims = []
         for obj, header in (("perro", h_perro), ("guardián", h_guard)):
-            valores = [int(c.get_value()) for c in celdas[obj]]
-            col_mobs = VGroup(header, *celdas[obj])
-            rects[obj] = SurroundingRectangle(col_mobs, color=ACENTO_1, buff=0.14)
-            vec_txts[obj] = Text("[" + ", ".join(str(v) for v in valores) + "]",
-                                 font_size=22, color=ACENTO_1)
+            for celda, destino in zip(celdas[obj], filas_obj[obj]):
+                anims.append(celda.animate.move_to(destino.get_center()))
+            anims.append(header.animate.next_to(filas_obj[obj], LEFT, buff=0.4))
+        self.play(*anims, run_time=1.3)
 
-        vec_txts["perro"].next_to(tabla, DOWN, buff=0.5)
-        vec_txts["guardián"].next_to(vec_txts["perro"], DOWN, buff=0.25)
+        # Corchetes que flanquean cada fila para leerla como vector.
+        brackets = VGroup()
+        for obj in ("perro", "guardián"):
+            fila_viva = VGroup(*celdas[obj])
+            lb = Text("[", font_size=30, color=ACENTO_1).next_to(fila_viva, LEFT, buff=0.18)
+            rb = Text("]", font_size=30, color=ACENTO_1).next_to(fila_viva, RIGHT, buff=0.18)
+            brackets.add(lb, rb)
+        self.play(FadeIn(brackets), run_time=0.5)
 
-        self.play(Create(rects["perro"]), Create(rects["guardián"]))
-        self.play(Write(vec_txts["perro"]), Write(vec_txts["guardián"]))
+        frase = Text("casi los mismos números → casi la misma posición",
+                     font_size=22, color=TEXTO_SEC)
+        frase.next_to(filas_obj["guardián"], DOWN, buff=0.6)
+        self.play(Write(frase), run_time=1.2)
+        self.wait(3.3)
+        self.play(*[FadeOut(m) for m in self.mobjects], run_time=1.2)  # 1.3+0.5+1.2+3.3+1.2 = 7.5
 
-        nota = Text("casi iguales", font_size=22, color=TEXTO_SEC)
-        nota.next_to(vec_txts["guardián"], DOWN, buff=0.35)
-        self.play(Write(nota))
-        self.wait(1.0)
-
-        # ── Al mapa (ejes 2D): cuentas parecidas → puntos cercanos ──────────
-        self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.6)
-
+        # ── Al mapa (ejes 2D): puntos + línea, todo desaparece (3 s) ────────
         ax = ejes_2d(x_range=[0, 6, 1], y_range=[0, 5, 1], x_len=8, y_len=5.5)
-        ax.to_edge(LEFT, buff=1.0)
-        self.play(Create(ax), run_time=0.8)
+        ax.move_to(ORIGIN)
+        self.play(Create(ax.x_axis), Create(ax.y_axis), run_time=0.6)
 
         p_perro = punto_etiquetado("perro", ax.c2p(2.8, 3.0), ACENTO_1)
         p_guard = punto_etiquetado("guardián", ax.c2p(3.3, 2.5), ACENTO_1,
                                    desplazamiento=DOWN * 0.3)
-        self.play(FadeIn(p_perro), FadeIn(p_guard))
+        self.play(FadeIn(p_perro), FadeIn(p_guard), run_time=0.5)
 
         linea_c = Line(p_perro[0].get_center(), p_guard[0].get_center(),
                        color=ACENTO_1, stroke_width=2)
-        self.play(Create(linea_c))
+        self.play(Create(linea_c), run_time=0.6)
+        self.wait(0.5)
+        self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.8)  # 0.6+0.5+0.6+0.5+0.8 = 3.0
 
-        # ── Rótulo y cierre ─────────────────────────────────────────────────
-        rotulo = Text("el modelo no entiende; cuenta con quién apareces",
+        # ── Dos frases finales: aparecen, se mantienen, desaparecen (9 s) ───
+        rotulo = Text("El modelo no entiende, solo cuenta con quién aparece",
                       font_size=24, color=TEXTO_SEC)
-        rotulo.to_edge(DOWN, buff=0.6)
-        sub = Text("misma compañía → misma posición", font_size=20, color=TEXTO_SEC)
-        sub.next_to(rotulo, UP, buff=0.25)
-        self.play(Write(rotulo))
-        self.play(FadeIn(sub))
-        self.wait(1.2)
-        self.play(*[FadeOut(m) for m in self.mobjects])
+        sub = Text("Misma compañía, misma posición", font_size=20, color=TEXTO_SEC)
+        sub.next_to(rotulo, UP, buff=0.35)
+        VGroup(rotulo, sub).move_to(ORIGIN)
+        self.play(Write(rotulo), run_time=1.2)
+        self.play(FadeIn(sub), run_time=0.8)
+        self.wait(5.8)
+        self.play(FadeOut(rotulo), FadeOut(sub), run_time=1.2)  # 1.2+0.8+5.8+1.2 = 9.0
+
+        self.wait(0.5)   # cola final
