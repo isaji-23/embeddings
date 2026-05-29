@@ -6,3 +6,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Post de blog (borradores, no versionar)
+post_blog_embeddings.md
+post_blog_embeddings.html
